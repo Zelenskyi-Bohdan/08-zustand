@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
 import css from './NotesPage.module.css';
@@ -8,9 +9,7 @@ import { fetchNotes } from '@/lib/api';
 import NoteList from '@/components/NoteList/NoteList';
 import Pagination from '@/components/Pagination/Pagination';
 import SearchBox from '@/components/SearchBox/SearchBox';
-import NoteForm from '@/components/NoteForm/NoteForm';
-import Modal from '@/components/Modal/Modal';
-import { NoteTag } from '@/types/note';
+import type { NoteTag } from '@/types/note';
 
 interface NotesProps {
     tag: NoteTag | undefined;
@@ -20,7 +19,6 @@ function Notes({ tag }: NotesProps) {
     const [query, setQuery] = useState<string>("");
     const [page, setPage] = useState(1);
     const [text, setText] = useState<string>("");
-    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { data, isError, isLoading, isSuccess } = useQuery({
         queryKey: ['notes', query, page, tag],
@@ -49,20 +47,7 @@ function Notes({ tag }: NotesProps) {
                         currentPage={page}
                 />
                 }
-                <button
-                    className={css.button}
-                    onClick={() => {
-                        setIsModalOpen(true);
-                    }}
-                >Create note +</button>
-
-                {isModalOpen && (
-                <Modal onClose={() => setIsModalOpen(false)}>
-                    <NoteForm
-                        onCancel={() => setIsModalOpen(false)}
-                    />
-                </Modal>
-            )}
+                <Link href={"/notes/action/create"} className={css.button}>Create note +</Link>
             </header>
 
             {isLoading && <p>Loading...</p>}

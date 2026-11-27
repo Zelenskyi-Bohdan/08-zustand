@@ -1,4 +1,4 @@
-import { Metadata } from "next"
+import type { Metadata } from "next"
 import css from './CreateNote.module.css';
 import NoteForm from '@/components/NoteForm/NoteForm';
 
@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Create note",
   description: "Create note",
   openGraph: {
-      title: `NCreate note`,
+      title: `Create note`,
       description: "Create note",
       url: `https://notehub.com/notes/action/create/`,
       siteName: 'NoteHub',
@@ -24,11 +24,11 @@ export const metadata: Metadata = {
 
 export default function CreateNote() {
     return (
-        <main className={css.main}>
+        <div className={css.main}>
             <div className={css.container}>
                 <h1 className={css.title}>Create note</h1>
-                {<NoteForm onCancel={() => "vvvvvvvvvvvvvvvv"}/>}
+                <NoteForm />
             </div>
-        </main>
+        </div>
     );
 }
