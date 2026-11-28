@@ -2,14 +2,16 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import type { CreateNoteData } from '@/lib/api'; 
-import { createNote } from '@/lib/api'; 
+import type { CreateNoteData } from '@/lib/api';
+import { createNote } from '@/lib/api';
+import { useNoteStore } from '@/lib/store/noteStore'; 
 import type { NoteTag } from '@/types/note';
 import css from './NoteForm.module.css';
 
 export default function NoteForm() {
     const queryClient = useQueryClient();
     const router = useRouter();
+    const { draft, setDraft, clearDraft } = useNoteStore();
 
     const handleSubmit = async (formData: FormData) => {
         const title: string = formData.get('title') as string;
@@ -37,6 +39,8 @@ export default function NoteForm() {
                 queryKey: ['notes'],
             });
 
+            clearDraft();
+
             router.push('/notes/filter/all');
         },
     });
@@ -45,7 +49,16 @@ export default function NoteForm() {
             <form>
                 <div className={css.formGroup}>
                     <label htmlFor="title">Title</label>
-                    <input id="title" type="text" name="title" className={css.input} minLength={3} maxLength={50}  required />
+                <input
+                    id="title"
+                    type="text"
+                    name="title"
+                    onChange={(evt: React.ChangeEvent<HTMLInputElement>) => setDraft({title: evt.target.value})}
+                    className={css.input}
+                    defaultValue={draft.title}
+                    minLength={3}
+                    maxLength={50}
+                    required />
                 </div>
 
                 <div className={css.formGroup}>
@@ -54,14 +67,16 @@ export default function NoteForm() {
                         id="content"
                         name="content"
                         rows={8}
-                    className={css.textarea}
-                    maxLength={500}
+                        onChange={(evt: React.ChangeEvent<HTMLTextAreaElement>) => setDraft({content: evt.target.value})}
+                        className={css.textarea}
+                        defaultValue={draft.content}
+                        maxLength={500}
                     />
                 </div>
 
                 <div className={css.formGroup}>
                     <label htmlFor="tag">Tag</label>
-                    <select id="tag" name="tag" className={css.select} required>
+                    <select id="tag" name="tag" onChange={(evt: React.ChangeEvent<HTMLSelectElement>) => setDraft({tag: evt.target.value as NoteTag})} className={css.select} defaultValue={draft.tag} required>
                     <option value="Todo">Todo</option>
                     <option value="Work">Work</option>
                     <option value="Personal">Personal</option>
