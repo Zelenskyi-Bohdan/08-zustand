@@ -2,19 +2,32 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { createNote } from '@/lib/api'; 
-import css from './NoteForm.module.css';
 import type { CreateNoteData } from '@/lib/api'; 
-
-const initialValues: CreateNoteData = {
-    title: '',
-    content: '',
-    tag: 'Todo',
-};
+import { createNote } from '@/lib/api'; 
+import type { NoteTag } from '@/types/note';
+import css from './NoteForm.module.css';
 
 export default function NoteForm() {
     const queryClient = useQueryClient();
     const router = useRouter();
+
+    const handleSubmit = async (formData: FormData) => {
+        const title: string = formData.get('title') as string;
+        const content: string = formData.get('content') as string;
+        const tag: NoteTag = formData.get('tag') as NoteTag;
+
+        const draft: CreateNoteData = {
+            title,
+            content,
+            tag,
+        };
+
+        try {
+            await createMutation.mutateAsync(draft);
+        } catch (error) {
+            console.error('Failed to create note:', error);
+        }
+  };
 
     const createMutation = useMutation({
         mutationFn: createNote,
@@ -23,6 +36,8 @@ export default function NoteForm() {
             await queryClient.invalidateQueries({
                 queryKey: ['notes'],
             });
+
+            router.push('/notes/filter/all');
         },
     });
 
@@ -30,22 +45,23 @@ export default function NoteForm() {
             <form>
                 <div className={css.formGroup}>
                     <label htmlFor="title">Title</label>
-                    <input id="title" type="text" name="title" className={css.input} />
+                    <input id="title" type="text" name="title" className={css.input} minLength={3} maxLength={50}  required />
                 </div>
 
                 <div className={css.formGroup}>
                     <label htmlFor="content">Content</label>
                     <textarea
-                    id="content"
-                    name="content"
-                    rows={8}
+                        id="content"
+                        name="content"
+                        rows={8}
                     className={css.textarea}
+                    maxLength={500}
                     />
                 </div>
 
                 <div className={css.formGroup}>
                     <label htmlFor="tag">Tag</label>
-                    <select id="tag" name="tag" className={css.select}>
+                    <select id="tag" name="tag" className={css.select} required>
                     <option value="Todo">Todo</option>
                     <option value="Work">Work</option>
                     <option value="Personal">Personal</option>
@@ -62,12 +78,13 @@ export default function NoteForm() {
 
                 <div className={css.actions}>
                     <button type="button" className={css.cancelButton} onClick={() => router.back()}>
-                    Cancel
+                        Cancel
                     </button>
                     <button
-                    type="submit"
-                    className={css.submitButton}
-                    disabled={createMutation.isPending}
+                        type="submit"
+                        className={css.submitButton}
+                        disabled={createMutation.isPending}
+                        formAction={handleSubmit}
                     >
                         {createMutation.isPending ? 'Creating...' : 'Create note'}
                     </button>
